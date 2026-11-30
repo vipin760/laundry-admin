@@ -28,12 +28,16 @@ const STATUS_COLORS: Record<OrderStatus, { hex: string; bg: string }> = {
   CANCELLED:        { hex: '#ef4444', bg: 'bg-red-500' },
 };
 
+// Six across only when each card is wide enough to keep its label and value on
+// one line; narrower screens get two rows of three.
+const STATS_GRID = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 min-[102.5rem]:grid-cols-6 gap-4 mb-10';
+
 /** Shown until the first figures arrive, so the layout is visible immediately. */
 const DashboardSkeleton: React.FC = () => (
   <div role="status" aria-label="Loading dashboard" className="animate-pulse">
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-4 sm:gap-6 mb-10">
+    <div className={STATS_GRID}>
       {Array.from({ length: 6 }, (_, i) => (
-        <div key={i} className="premium-card !p-5 h-[86px]">
+        <div key={i} className="premium-card !p-3.5 h-[70px]">
           <div className="h-full rounded-lg bg-slate-100 dark:bg-white/5" />
         </div>
       ))}
@@ -164,21 +168,21 @@ export const HomePage: React.FC = () => {
       ) : (
         <>
           {/* Stats Cards Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-4 sm:gap-6 mb-10">
+          <div className={STATS_GRID}>
             {stats.map((stat, index) => (
               <motion.div
                 key={stat.label}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.08 }}
-                className="premium-card !p-5 flex items-center gap-4 min-w-0 group hover:border-brand/30 transition-all"
+                className="premium-card !p-3.5 flex items-center gap-2.5 min-w-0 group hover:border-brand/30 transition-all"
               >
-                <div className={`p-3 rounded-xl shrink-0 ${stat.bg} ${stat.color}`}>
-                  <stat.icon size={22} />
+                <div className={`p-2 rounded-xl shrink-0 ${stat.bg} ${stat.color}`}>
+                  <stat.icon size={20} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-slate-400 text-xs font-medium mb-1.5 leading-tight">{stat.label}</p>
-                  <p className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white leading-none tabular-nums whitespace-nowrap">{stat.value}</p>
+                  <p className="text-slate-400 text-xs font-medium mb-1.5 leading-tight truncate" title={stat.label}>{stat.label}</p>
+                  <p className="text-xl font-bold text-slate-900 dark:text-white leading-none tabular-nums truncate" title={stat.value}>{stat.value}</p>
                 </div>
               </motion.div>
             ))}

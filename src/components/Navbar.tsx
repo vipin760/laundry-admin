@@ -33,9 +33,9 @@ export const Navbar: React.FC = () => {
           <input 
             type="text" 
             placeholder="Search menus" 
-            className="bg-transparent border-none outline-none text-xs w-full dark:text-white"
+            className="bg-transparent border-none outline-none text-xs flex-1 min-w-0 dark:text-white"
           />
-          <span className="text-[10px] bg-white dark:bg-white/10 px-1.5 py-0.5 rounded text-slate-400 border border-slate-200 dark:border-white/10">Ctrl K</span>
+          <kbd className="shrink-0 whitespace-nowrap font-sans text-[10px] font-semibold leading-4 bg-white dark:bg-white/10 px-1.5 rounded text-slate-400 border border-slate-200 dark:border-white/10">Ctrl K</kbd>
         </div>
 
         {/* Action Icons */}
