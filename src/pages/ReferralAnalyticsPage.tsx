@@ -56,8 +56,8 @@ export const ReferralAnalyticsPage: React.FC = () => {
 
   return (
     <AdminLayout>
-      <div className="p-6 space-y-6">
-        <div className="flex items-center justify-between">
+      <div className="lg:p-6 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-bold">Referral Analytics</h1>
           <div className="flex gap-1 bg-gray-100 rounded-lg p-1">
             {(['daily', 'weekly', 'monthly'] as const).map((g) => (

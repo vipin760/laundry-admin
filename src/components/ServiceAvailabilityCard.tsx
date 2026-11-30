@@ -95,7 +95,7 @@ const ServiceRow: React.FC<{
 }> = ({ icon, iconBg, title, enabled, startTime, endTime, saving, onToggle, onStartTime, onEndTime }) => (
   <div className="flex items-start gap-3 bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl p-4">
     <div className={`w-9 h-9 rounded-lg ${iconBg} flex items-center justify-center shrink-0`}>{icon}</div>
-    <div className="flex-1">
+    <div className="flex-1 min-w-0">
       <div className="flex items-center justify-between">
         <p className="text-sm font-bold text-slate-800 dark:text-white">{title}</p>
         <label className="relative inline-flex items-center cursor-pointer">
@@ -109,7 +109,7 @@ const ServiceRow: React.FC<{
           <div className="w-9 h-5 bg-slate-200 dark:bg-white/10 peer-checked:bg-brand rounded-full peer transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4" />
         </label>
       </div>
-      <div className="flex items-center gap-2 mt-2">
+      <div className="flex flex-wrap items-center gap-2 mt-2">
         <input
           type="time"
           value={startTime}

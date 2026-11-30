@@ -192,7 +192,7 @@ export const NotificationBell: React.FC = () => {
       <button
         onClick={(e) => handleDismiss(e, n._id, n.isRead)}
         title="Clear this notification"
-        className="flex-shrink-0 self-start p-1 rounded-full text-slate-300 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 opacity-0 group-hover:opacity-100 transition-opacity"
+        className="flex-shrink-0 self-start p-1 rounded-full text-slate-300 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity"
       >
         <X size={14} />
       </button>
@@ -221,10 +221,10 @@ export const NotificationBell: React.FC = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.15 }}
-            className="absolute right-0 mt-3 w-96 max-h-[480px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-2xl shadow-2xl overflow-hidden z-50 flex flex-col"
+            className="fixed inset-x-3 top-16 max-h-[70dvh] sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-3 sm:w-96 sm:max-h-[480px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-2xl shadow-2xl overflow-hidden z-50 flex flex-col"
           >
-            <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-white/5">
-              <h3 className="text-sm font-black text-slate-900 dark:text-white">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-slate-100 dark:border-white/5">
+              <h3 className="whitespace-nowrap text-sm font-black text-slate-900 dark:text-white">
                 Notifications
                 {unread > 0 && (
                   <span className="ml-2 text-[11px] font-bold text-brand">{unread} new</span>
@@ -241,7 +241,7 @@ export const NotificationBell: React.FC = () => {
                 {unread > 0 && (
                   <button
                     onClick={handleMarkAllRead}
-                    className="flex items-center gap-1 text-[11px] font-bold text-brand hover:underline"
+                    className="flex items-center gap-1 whitespace-nowrap text-[11px] font-bold text-brand hover:underline"
                   >
                     <CheckCheck size={13} />
                     Mark all read
@@ -250,7 +250,7 @@ export const NotificationBell: React.FC = () => {
                 {items.length > 0 && (
                   <button
                     onClick={handleClearAll}
-                    className="flex items-center gap-1 text-[11px] font-bold text-slate-400 hover:text-red-500"
+                    className="flex items-center gap-1 whitespace-nowrap text-[11px] font-bold text-slate-400 hover:text-red-500"
                   >
                     <Trash2 size={13} />
                     Clear all

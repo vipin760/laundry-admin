@@ -464,6 +464,14 @@ export const ordersApi = {
 
 
 
+  /** Admin edits the billed items of an unpaid, itemized order; prices are resolved server-side. */
+  reviseBilling: async (
+    id: string,
+    payload: { clothTypeBreakdown: { clothTypeId: string; quantity: number; serviceType?: 'instant' | 'scheduled' }[]; reason?: string },
+  ): Promise<Order> => {
+    return apiClient(`/orders/${id}/billing`, { method: 'PATCH', body: JSON.stringify(payload) });
+  },
+
   updateOrderStatus: async (id: string, payload: UpdateStatusPayload): Promise<Order> => {
 
     return apiClient(`/orders/${id}/status`, {

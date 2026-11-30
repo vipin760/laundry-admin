@@ -15,7 +15,7 @@ import {
 
   Phone, User, Scale, Receipt, ShieldCheck, Filter,
 
-  ArrowUpDown, ArrowUp, ArrowDown, KeyRound, Printer, Ban,
+  KeyRound, Printer, Ban, Pencil,
 
   ClipboardCheck,
 
@@ -40,8 +40,11 @@ import { ClothTypeCombobox } from '../components/ClothTypeCombobox';
 import { BillingBreakdown } from '../components/BillingBreakdown';
 
 import { ItemizedBreakdown } from '../components/ItemizedBreakdown';
+import { ReviseBillModal, billEditBlockedReason } from '../components/ReviseBillModal';
 
 import { SlaCountdown } from '../components/SlaCountdown';
+import { OrderList } from '../components/orders/OrderList';
+import { OrderStatusBadge as StatusBadge } from '../components/orders/OrderStatusBadge';
 
 import { InvoiceDownloadButton } from '../components/InvoiceDownloadButton';
 
@@ -52,40 +55,6 @@ import { OrderPaymentCard, PaymentBadge } from '../components/OrderPaymentCard';
 
 
 // ── Status badge ──────────────────────────────────────────────────────────────
-
-
-
-const STATUS_STYLE: Record<OrderStatus, string> = {
-
-  ORDER_PLACED:     'bg-blue-50  text-blue-700  border-blue-200',
-
-  PICKUP_ASSIGNED:  'bg-violet-50 text-violet-700 border-violet-200',
-
-  ITEMIZED:         'bg-amber-50 text-amber-700  border-amber-200',
-
-  PROCESSING:       'bg-cyan-50  text-cyan-700   border-cyan-200',
-
-  OUT_FOR_DELIVERY: 'bg-orange-50 text-orange-700 border-orange-200',
-
-  READY_FOR_PICKUP: 'bg-orange-50 text-orange-700 border-orange-200',
-
-  COMPLETED:        'bg-green-50 text-green-700  border-green-200',
-
-  CANCELLED:        'bg-red-50   text-red-600    border-red-200',
-
-};
-
-
-
-const StatusBadge: React.FC<{ status: OrderStatus }> = ({ status }) => (
-
-  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${STATUS_STYLE[status] ?? ''}`}>
-
-    {STATUS_LABELS[status] ?? status}
-
-  </span>
-
-);
 
 
 
@@ -254,6 +223,7 @@ const OrderDetailPanel: React.FC<{
 }> = ({ order, onClose, onUpdated, onOrderChange }) => {
 
   const { updateStatus } = useOrdersStore();
+  const [showReviseBill, setShowReviseBill] = useState(false);
 
   const nextStatus = getNextStatus(order);
 
@@ -701,6 +671,14 @@ const OrderDetailPanel: React.FC<{
 
           <OrderPaymentCard order={order} onChanged={onUpdated} />
 
+          {showReviseBill && (
+            <ReviseBillModal
+              order={order}
+              onClose={() => setShowReviseBill(false)}
+              onSaved={(updated) => { setShowReviseBill(false); onOrderChange(updated); onUpdated(); }}
+            />
+          )}
+
           {/* Order info */}
 
           <div className="rounded-xl border border-slate-100 dark:border-white/5 divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
@@ -790,6 +768,23 @@ const OrderDetailPanel: React.FC<{
               }
 
               <ItemizedBreakdown order={order} />
+              {order.billAmount != null && (() => {
+                const blocked = billEditBlockedReason(order);
+                return (
+                  <div className="mt-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowReviseBill(true)}
+                      disabled={!!blocked}
+                      title={blocked ?? 'Edit the items on this bill'}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg border border-blue-200 text-blue-700 bg-blue-50 hover:bg-blue-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <Pencil size={13}/> Edit bill
+                    </button>
+                    {blocked && <p className="mt-1 text-[11px] text-slate-400">{blocked}</p>}
+                  </div>
+                );
+              })()}
 
               <BillingBreakdown order={order} />
 
@@ -1032,7 +1027,7 @@ const OrderDetailPanel: React.FC<{
 
                   </p>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
 
                     <Field label="Weight (kg)" icon={<Scale size={14}/>}
 
@@ -1728,52 +1723,6 @@ const Field: React.FC<{
 
 
 
-const SortHeader: React.FC<{
-
-  label: string;
-
-  field: SortField;
-
-  currentField: SortField | undefined;
-
-  currentDir: SortDir;
-
-  onSort: (f: SortField) => void;
-
-}> = ({ label, field, currentField, currentDir, onSort }) => {
-
-  const active = currentField === field;
-
-  return (
-
-    <th
-
-      className="px-5 py-3.5 text-left text-xs font-bold text-slate-400 uppercase tracking-wider cursor-pointer hover:text-slate-600 select-none"
-
-      onClick={() => onSort(field)}
-
-    >
-
-      <span className="flex items-center gap-1">
-
-        {label}
-
-        {active
-
-          ? currentDir === 'asc' ? <ArrowUp size={12} className="text-blue-500"/> : <ArrowDown size={12} className="text-blue-500"/>
-
-          : <ArrowUpDown size={12} className="opacity-40"/>}
-
-      </span>
-
-    </th>
-
-  );
-
-};
-
-
-
 // ── MAIN PAGE ─────────────────────────────────────────────────────────────────
 
 
@@ -1937,7 +1886,7 @@ export const OrdersPage: React.FC = () => {
 
         {/* Search */}
 
-        <div className="relative group">
+        <div className="relative group w-full sm:w-auto">
 
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
 
@@ -1947,7 +1896,7 @@ export const OrdersPage: React.FC = () => {
 
             placeholder="Search by order #, customer name, or mobile…"
 
-            className="pl-10 pr-4 py-2.5 bg-white dark:bg-[#1A1A1A] border border-slate-200 dark:border-white/5 rounded-xl w-64 focus:ring-1 focus:ring-blue-500 focus:outline-none text-sm shadow-sm"
+            className="pl-10 pr-4 py-2.5 bg-white dark:bg-[#1A1A1A] border border-slate-200 dark:border-white/5 rounded-xl w-full sm:w-64 focus:ring-1 focus:ring-blue-500 focus:outline-none text-sm shadow-sm"
 
           />
 
@@ -2035,207 +1984,14 @@ export const OrdersPage: React.FC = () => {
 
         ) : (
 
-          <div className="overflow-x-auto">
-
-            <table className="w-full text-sm">
-
-              <thead>
-
-                <tr className="border-b border-slate-100 dark:border-white/5">
-
-                  <th className="px-5 py-3.5 text-left text-xs font-bold text-slate-400 uppercase tracking-wider">Order #</th>
-
-                  <th className="px-5 py-3.5 text-left text-xs font-bold text-slate-400 uppercase tracking-wider">Customer</th>
-
-                  <th className="px-5 py-3.5 text-left text-xs font-bold text-slate-400 uppercase tracking-wider">Mobile</th>
-
-                  <th className="px-5 py-3.5 text-left text-xs font-bold text-slate-400 uppercase tracking-wider">Items</th>
-
-                  <th className="px-5 py-3.5 text-left text-xs font-bold text-slate-400 uppercase tracking-wider">Type</th>
-
-                  <th className="px-5 py-3.5 text-left text-xs font-bold text-slate-400 uppercase tracking-wider">SLA</th>
-
-                  <SortHeader label="Amount"  field="billAmount"  currentField={sortField} currentDir={sortDir} onSort={applySort} />
-
-                  <th className="px-5 py-3.5 text-left text-xs font-bold text-slate-400 uppercase tracking-wider">Pickup</th>
-
-                  <th className="px-5 py-3.5 text-left text-xs font-bold text-slate-400 uppercase tracking-wider">Payment</th>
-
-                  <th className="px-5 py-3.5 text-left text-xs font-bold text-slate-400 uppercase tracking-wider">Status</th>
-
-                  <SortHeader label="Updated" field="updatedAt"   currentField={sortField} currentDir={sortDir} onSort={applySort} />
-
-                  <th className="px-5 py-3.5"/>
-
-                </tr>
-
-              </thead>
-
-              <tbody className="divide-y divide-slate-50 dark:divide-white/5">
-
-                {orders.map((order) => {
-
-                  const cats        = Array.from(new Set(order.items.map((i) => i.category ?? 'instant')));
-
-                  const hasInstant  = cats.includes('instant');
-
-                  const hasScheduled= cats.includes('scheduled');
-
-                  const isPaid      = order.paymentStatus === 'COMPLETED';
-
-                  return (
-
-                    <tr key={order._id}
-
-                      className="hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
-
-                      onClick={() => setSelected(order)}>
-
-                      <td className="px-5 py-4 font-mono font-bold text-slate-800 dark:text-white text-xs whitespace-nowrap">
-
-                        #{order.orderNumber ?? order._id.slice(-6).toUpperCase()}
-
-                        <div className="font-sans font-medium text-slate-400 normal-case text-[10px] mt-0.5">
-
-                          {new Date(order.createdAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
-
-                        </div>
-
-                      </td>
-
-                      <td className="px-5 py-4 max-w-[140px]">
-
-                        {order.customerName
-                          ? <span className="font-semibold text-slate-800 dark:text-white truncate block">{order.customerName}</span>
-                          : <span className="text-slate-400 text-xs italic">Unknown</span>}
-
-                        <div className="font-medium text-slate-400 text-[10px] mt-0.5">
-                          {pickupTypeLabel(order.pickupType)}
-                        </div>
-
-                      </td>
-
-                      <td className="px-5 py-4 text-slate-500 dark:text-slate-400 text-xs whitespace-nowrap">
-
-                        {order.customerPhone ?? '—'}
-
-                      </td>
-
-                      <td className="px-5 py-4 text-slate-600 dark:text-slate-300 max-w-[160px] truncate">
-
-                        {order.items.map((i) => i.serviceName ?? i.name).join(', ')}
-
-                      </td>
-
-                      <td className="px-5 py-4">
-
-                        <div className="flex flex-col gap-1">
-
-                          {hasInstant   && <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-50 text-amber-700 border border-amber-200 w-fit">⚡ Instant</span>}
-
-                          {hasScheduled && <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-50 text-blue-700 border border-blue-200 w-fit">🕐 Scheduled</span>}
-
-                        </div>
-
-                      </td>
-
-                      <td className="px-5 py-4 max-w-55">
-
-                        <SlaCountdown order={order} />
-
-                      </td>
-
-                      <td className="px-5 py-4 font-bold text-slate-800 dark:text-white">
-
-                        {order.billAmount ? (
-                          <div className="flex flex-col gap-1">
-                            <div className="flex items-center gap-1.5">
-                              <span className="text-green-700">₹{order.billAmount}</span>
-                              {!!order.firstOrderDiscountAmount && order.originalBillAmount != null && (
-                                <span className="text-[10px] text-slate-400 line-through">₹{order.originalBillAmount}</span>
-                              )}
-                            </div>
-                            {!!order.firstOrderDiscountAmount && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black bg-pink-50 text-pink-700 border border-pink-200 w-fit whitespace-nowrap">
-                                🎁 First Order · −₹{order.firstOrderDiscountAmount}
-                              </span>
-                            )}
-                          </div>
-                        ) : (
-                          <span className="text-slate-400 text-xs italic">Pending</span>
-                        )}
-
-                      </td>
-
-                      <td className="px-5 py-4 text-slate-500 text-xs">
-
-                        {order.pickupDate
-
-                          ? new Date(order.pickupDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
-
-                          : '—'}
-
-                        {order.pickupTime && <div className="text-slate-400">{order.pickupTime}</div>}
-
-                      </td>
-
-                      <td className="px-5 py-4">
-
-                        {isPaid
-
-                          ? <>
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-green-50 text-green-700 border border-green-200">✓ Paid</span>
-                              {order.paymentMethod && <div className="text-[10px] text-slate-400 mt-0.5">{order.paymentMethod}</div>}
-                            </>
-
-                          : order.paymentQrStatus === 'QR_GENERATED'
-
-                            ? <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-50 text-amber-700 border border-amber-200">⏳ Awaiting (QR)</span>
-
-                            : order.paymentQrStatus === 'EXPIRED'
-
-                              ? <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-red-50 text-red-600 border border-red-200">QR expired</span>
-
-                              : <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-red-50 text-red-600 border border-red-200">Unpaid</span>}
-
-                      </td>
-
-                      <td className="px-5 py-4"><StatusBadge status={order.status}/></td>
-
-                      <td className="px-5 py-4 text-slate-400 text-xs">
-
-                        {new Date(order.updatedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
-
-                      </td>
-
-                      <td className="px-5 py-4">
-
-                        <div className="flex items-center gap-3">
-
-                          <button
-                            onClick={(e) => { e.stopPropagation(); printOrder(order); }}
-                            title="Print / download order"
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-500/10 transition-colors">
-                            <Printer size={15} />
-                          </button>
-
-                          <button className="text-xs font-bold text-blue-600 hover:underline">Details →</button>
-
-                        </div>
-
-                      </td>
-
-                    </tr>
-
-                  );
-
-                })}
-
-              </tbody>
-
-            </table>
-
-          </div>
+          <OrderList
+            orders={orders}
+            sortField={sortField}
+            sortDir={sortDir}
+            onSort={applySort}
+            onOpen={setSelected}
+            onPrint={printOrder}
+          />
 
         )}
 

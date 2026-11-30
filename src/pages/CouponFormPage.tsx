@@ -183,7 +183,7 @@ export const CouponFormPage: React.FC = () => {
 
   return (
     <AdminLayout>
-      <div className="p-6 space-y-6 max-w-3xl">
+      <div className="lg:p-6 space-y-6 max-w-3xl">
         <div className="flex items-center gap-3">
           <button
             onClick={() => navigate('/coupons')}
@@ -201,7 +201,7 @@ export const CouponFormPage: React.FC = () => {
             <p className="text-sm text-red-600">Failed to load coupon: {loadError}</p>
           ) : (
             <div className="space-y-5">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <label className="block">
                   <span className="text-xs text-gray-600">Coupon Code</span>
                   <input
@@ -226,7 +226,7 @@ export const CouponFormPage: React.FC = () => {
                 </label>
               </div>
 
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <label className="block">
                   <span className="text-xs text-gray-600">Discount Type</span>
                   <select
@@ -266,7 +266,7 @@ export const CouponFormPage: React.FC = () => {
                 )}
               </div>
 
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <label className="block">
                   <span className="text-xs text-gray-600">Minimum Order Amount (₹)</span>
                   <input
@@ -303,7 +303,7 @@ export const CouponFormPage: React.FC = () => {
                 </label>
               </div>
 
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <label className="block">
                   <span className="text-xs text-gray-600">Start Date</span>
                   <input

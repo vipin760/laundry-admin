@@ -271,9 +271,9 @@ export const TimeSlotsPage: React.FC = () => {
 
   return (
     <AdminLayout>
-      <div className="p-6 space-y-6">
+      <div className="lg:p-6 space-y-6">
         {/* Header */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-black text-slate-900 dark:text-white">
               Standard Time Slots
@@ -538,7 +538,7 @@ export const TimeSlotsPage: React.FC = () => {
               </Field>
 
               {/* Time */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Field label="Start Time *">
                   <input
                     type="time"
@@ -628,7 +628,7 @@ export const TimeSlotsPage: React.FC = () => {
               </Field>
 
               {/* Turnaround + Capacity */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Field label="Expected Turnaround">
                   <input
                     value={form.expectedTurnaround ?? ''}
@@ -652,7 +652,7 @@ export const TimeSlotsPage: React.FC = () => {
               </div>
 
               {/* Sort order + Active */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Field label="Sort Order">
                   <input
                     type="number"

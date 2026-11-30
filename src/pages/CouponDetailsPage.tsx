@@ -222,7 +222,7 @@ export const CouponDetailsPage: React.FC = () => {
   if (loading) {
     return (
       <AdminLayout>
-        <div className="p-6">
+        <div className="lg:p-6">
           <Loader2 className="animate-spin" />
         </div>
       </AdminLayout>
@@ -232,7 +232,7 @@ export const CouponDetailsPage: React.FC = () => {
   if (loadError || !coupon) {
     return (
       <AdminLayout>
-        <div className="p-6">
+        <div className="lg:p-6">
           <p className="text-sm text-red-600">Failed to load coupon: {loadError}</p>
         </div>
       </AdminLayout>
@@ -241,10 +241,10 @@ export const CouponDetailsPage: React.FC = () => {
 
   return (
     <AdminLayout>
-      <div className="p-6 space-y-6">
+      <div className="lg:p-6 space-y-6">
         {/* Header */}
-        <div className="flex items-start justify-between">
-          <div className="flex items-start gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start gap-3 min-w-0">
             <button
               onClick={() => navigate('/coupons')}
               className="p-2 rounded-lg border text-gray-500 hover:bg-gray-50 mt-1"
@@ -252,8 +252,8 @@ export const CouponDetailsPage: React.FC = () => {
               <ArrowLeft size={16} />
             </button>
             <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-bold font-mono">{coupon.couponCode}</h1>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl sm:text-2xl font-bold font-mono break-all">{coupon.couponCode}</h1>
                 <span className={`px-2 py-1 rounded-full text-xs ${STATUS_STYLES[coupon.effectiveStatus]}`}>
                   {EFFECTIVE_STATUS_LABELS[coupon.effectiveStatus]}
                 </span>
@@ -269,7 +269,7 @@ export const CouponDetailsPage: React.FC = () => {
               {coupon.description && <p className="text-xs text-gray-400 mt-1">{coupon.description}</p>}
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
               onClick={() => navigate(`/coupons/${id}/edit`)}
               className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border text-sm hover:bg-gray-50"
@@ -636,7 +636,7 @@ const AssignUsersPanel: React.FC<{ couponId: string; onAssigned: () => void }> =
                         onChange={() => toggleSelected(u._id)}
                         className="accent-indigo-600"
                       />
-                      <div className="flex-1 text-sm">
+                      <div className="flex-1 min-w-0 text-sm break-words">
                         <span className="font-medium">{u.name}</span>{' '}
                         <span className="text-gray-400">
                           {u.mobileNumber || '—'} {u.email ? `· ${u.email}` : ''}

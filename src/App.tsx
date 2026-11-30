@@ -1,25 +1,30 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { OrderSirenProvider } from './context/OrderSirenContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { LoginPage } from './pages/LoginPage';
 import { HomePage } from './pages/HomePage';
-import { UsersPage } from './pages/UsersPage';
-import { ServicesPage } from './pages/ServicesPage';
-import { OrdersPage } from './pages/OrdersPage';
-import { MessagesPage } from './pages/MessagesPage';
-import { LocationsPage } from './pages/LocationsPage';
-import { TimeSlotsPage } from './pages/TimeSlotsPage';
-import { ClothTypesPage } from './pages/ClothTypesPage';
-import { ReferralPage } from './pages/ReferralPage';
-import { ReferralAnalyticsPage } from './pages/ReferralAnalyticsPage';
-import { DeleteRequestsPage } from './pages/DeleteRequestsPage';
-import { CouponsListPage } from './pages/CouponsListPage';
-import { CouponFormPage } from './pages/CouponFormPage';
-import { CouponDetailsPage } from './pages/CouponDetailsPage';
 import './App.css';
+import { PageErrorBoundary } from './components/PageErrorBoundary';
 
 import { ThemeProvider } from './context/ThemeContext';
+
+// Login and the dashboard ship in the first download; every other page is
+// fetched the first time it is opened.
+const UsersPage = lazy(() => import('./pages/UsersPage').then((m) => ({ default: m.UsersPage })));
+const ServicesPage = lazy(() => import('./pages/ServicesPage').then((m) => ({ default: m.ServicesPage })));
+const OrdersPage = lazy(() => import('./pages/OrdersPage').then((m) => ({ default: m.OrdersPage })));
+const MessagesPage = lazy(() => import('./pages/MessagesPage').then((m) => ({ default: m.MessagesPage })));
+const LocationsPage = lazy(() => import('./pages/LocationsPage').then((m) => ({ default: m.LocationsPage })));
+const TimeSlotsPage = lazy(() => import('./pages/TimeSlotsPage').then((m) => ({ default: m.TimeSlotsPage })));
+const ClothTypesPage = lazy(() => import('./pages/ClothTypesPage').then((m) => ({ default: m.ClothTypesPage })));
+const ReferralPage = lazy(() => import('./pages/ReferralPage').then((m) => ({ default: m.ReferralPage })));
+const ReferralAnalyticsPage = lazy(() => import('./pages/ReferralAnalyticsPage').then((m) => ({ default: m.ReferralAnalyticsPage })));
+const DeleteRequestsPage = lazy(() => import('./pages/DeleteRequestsPage').then((m) => ({ default: m.DeleteRequestsPage })));
+const CouponsListPage = lazy(() => import('./pages/CouponsListPage').then((m) => ({ default: m.CouponsListPage })));
+const CouponFormPage = lazy(() => import('./pages/CouponFormPage').then((m) => ({ default: m.CouponFormPage })));
+const CouponDetailsPage = lazy(() => import('./pages/CouponDetailsPage').then((m) => ({ default: m.CouponDetailsPage })));
 
 function App() {
   return (
@@ -27,6 +32,8 @@ function App() {
       <ThemeProvider>
         <AuthProvider>
           <OrderSirenProvider>
+          <PageErrorBoundary>
+          <Suspense fallback={<div role="status" className="min-h-screen flex items-center justify-center text-sm font-semibold text-slate-500">Loading…</div>}>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
 
@@ -167,6 +174,8 @@ function App() {
 
             <Route path="/" element={<Navigate to="/login" replace />} />
           </Routes>
+          </Suspense>
+          </PageErrorBoundary>
           </OrderSirenProvider>
         </AuthProvider>
       </ThemeProvider>

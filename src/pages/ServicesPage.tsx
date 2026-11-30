@@ -238,23 +238,23 @@ export const ServicesPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
         <div>
-          <h1 className="text-4xl font-black text-slate-900 dark:text-white tracking-tight">Services</h1>
+          <h1 className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">Services</h1>
           <p className="text-slate-500 dark:text-slate-400 mt-1 font-medium">Configure and manage laundry offerings</p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="relative group">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+          <div className="relative group w-full sm:w-auto">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5 group-focus-within:text-indigo-600 transition-colors" />
             <input
               type="text"
               placeholder="Search services..."
               value={searchTerm}
               onChange={handleSearchChange}
-              className="pl-10 pr-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full md:w-64 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all shadow-sm"
+              className="pl-10 pr-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full sm:w-64 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all shadow-sm"
             />
           </div>
           <button
-            className="btn-premium whitespace-nowrap"
+            className="btn-premium whitespace-nowrap justify-center"
             onClick={() => setIsAddModalOpen(true)}
           >
             <Plus size={20} />
@@ -354,7 +354,7 @@ export const ServicesPage: React.FC = () => {
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative bg-white dark:bg-slate-900 rounded-3xl p-8 w-full max-w-2xl shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto"
+              className="relative bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-8 w-full max-w-2xl shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto"
             >
               <div className="absolute top-0 left-0 w-full h-2 bg-indigo-600" />
               <div className="flex justify-between items-center mb-8">
@@ -397,7 +397,7 @@ export const ServicesPage: React.FC = () => {
                           alt="Service preview"
                           className="w-full h-40 object-cover"
                         />
-                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
+                        <div className="absolute inset-0 bg-black/40 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
                           <button
                             type="button"
                             onClick={() => fileInputRef.current?.click()}
@@ -465,7 +465,7 @@ export const ServicesPage: React.FC = () => {
                     <label className="block text-xs font-black text-slate-400 uppercase tracking-widest mb-3">
                       Category <span className="text-slate-300 normal-case font-medium">(select one or both)</span>
                     </label>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {(['instant', 'scheduled'] as const).map((cat) => {
                         const checked = selectedCategories.includes(cat);
                         return (
@@ -698,7 +698,7 @@ export const ServicesPage: React.FC = () => {
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative bg-white dark:bg-slate-900 rounded-3xl p-8 w-full max-w-md shadow-2xl overflow-hidden"
+              className="relative bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-8 w-full max-w-md shadow-2xl overflow-hidden"
             >
               <div className="absolute top-0 left-0 w-full h-2 bg-red-600" />
               <div className="flex justify-between items-center mb-6">

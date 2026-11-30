@@ -96,8 +96,8 @@ export const ReferralPage: React.FC = () => {
 
   return (
     <AdminLayout>
-      <div className="p-6 space-y-6">
-        <div className="flex items-center justify-between">
+      <div className="lg:p-6 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-bold">Refer &amp; Earn</h1>
           <div className="flex gap-2">
             <a
@@ -466,7 +466,7 @@ const SettingsModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                   ))}
                 </select>
               </label>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {NUM_FIELDS.filter(
                   (f) =>
                     ['referrerRewardAmount', 'refereeRewardAmount', 'rewardPercentage', 'minimumOrderValue', 'maximumReferralReward'].includes(f.key) &&
@@ -480,7 +480,7 @@ const SettingsModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             {/* Codes, expiry & limits */}
             <div>
               <h3 className="text-sm font-semibold mb-2">Codes, expiry &amp; limits</h3>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {NUM_FIELDS.filter((f) =>
                   ['codeLength', 'referralExpiryDays', 'dailyLimit', 'monthlyLimit', 'lifetimeLimit'].includes(f.key),
                 ).map((f) => (
@@ -492,7 +492,7 @@ const SettingsModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             {/* Fraud & notifications */}
             <div>
               <h3 className="text-sm font-semibold mb-2">Fraud &amp; notifications</h3>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {BOOL_FIELDS.map((f) => (
                   <label key={f.key} className="flex items-center gap-2 text-sm">
                     <input

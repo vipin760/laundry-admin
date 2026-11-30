@@ -356,8 +356,8 @@ const AddressSearch: React.FC<AddressSearchProps> = ({ city, onSelect }) => {
 
   return (
     <div className="relative">
-      <div className="flex gap-2">
-        <div className="relative flex-1">
+      <div className="flex flex-wrap gap-2">
+        <div className="relative flex-1 basis-full sm:basis-0">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
           <input
             type="text"
@@ -531,7 +531,7 @@ export const LocationsPage: React.FC = () => {
         {/* ── Left panel ── */}
         <section className="premium-card !p-0 overflow-hidden">
           {/* Search + city filter */}
-          <div className="p-4 border-b border-slate-100 dark:border-white/5 flex gap-3">
+          <div className="p-4 border-b border-slate-100 dark:border-white/5 flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
               <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
               <input
@@ -719,7 +719,7 @@ export const LocationsPage: React.FC = () => {
               <div className="border-t border-slate-100 dark:border-white/5 pt-4">
                 <h3 className="text-sm font-black uppercase tracking-widest text-slate-400 mb-3">Temporary Closures</h3>
                 <form onSubmit={onAddClosure} className="space-y-2 mb-4">
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <input type="date" required value={closureForm.startDate} onChange={(e) => setClosureForm((p) => ({ ...p, startDate: e.target.value }))} className="input-premium" />
                     <input type="date" required value={closureForm.endDate} onChange={(e) => setClosureForm((p) => ({ ...p, endDate: e.target.value }))} className="input-premium" />
                   </div>
@@ -794,7 +794,7 @@ export const LocationsPage: React.FC = () => {
       {isModalOpen && (
         <div className="fixed inset-0 z-[60] p-4 flex items-center justify-center">
           <div className="absolute inset-0 bg-black/45" onClick={() => setIsModalOpen(false)} />
-          <form onSubmit={onSubmitLocation} className="relative bg-white dark:bg-slate-900 w-full max-w-4xl rounded-2xl p-6 max-h-[90vh] overflow-y-auto">
+          <form onSubmit={onSubmitLocation} className="relative bg-white dark:bg-slate-900 w-full max-w-4xl rounded-2xl p-4 sm:p-6 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-xl font-bold text-slate-900 dark:text-white">
                 {isEditMode ? 'Update Location' : 'Create Location'}
@@ -819,7 +819,7 @@ export const LocationsPage: React.FC = () => {
               />
               <input required placeholder="Timezone" value={form.timezone} onChange={(e) => setForm((p) => ({ ...p, timezone: e.target.value }))} className="input-premium" />
               {/* Auto-fetch address */}
-              <div className="col-span-2">
+              <div className="md:col-span-2">
                 <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
                   Auto-fetch Address &amp; Coordinates
                 </label>
@@ -849,7 +849,7 @@ export const LocationsPage: React.FC = () => {
                 </div>
               </div>
               {/* Show stored coords so the admin can spot wrong pins */}
-              <div className="col-span-2 flex items-center gap-3 flex-wrap">
+              <div className="md:col-span-2 flex items-center gap-3 flex-wrap">
                 {form.latitude && form.longitude ? (
                   <>
                     <span className="text-xs text-slate-500">
@@ -931,7 +931,7 @@ export const LocationsPage: React.FC = () => {
               <h4 className="text-sm font-black uppercase tracking-widest text-slate-400 mb-2">Working Schedule</h4>
               <div className="space-y-2">
                 {form.workingSchedule.map((day, index) => (
-                  <div key={day.day} className="grid grid-cols-[100px_80px_1fr_1fr] gap-2 items-center">
+                  <div key={day.day} className="grid grid-cols-2 sm:grid-cols-[100px_80px_1fr_1fr] gap-2 items-center">
                     <span className="text-xs font-semibold capitalize text-slate-600 dark:text-slate-300">{day.day}</span>
                     <label className="text-xs flex items-center gap-1">
                       <input

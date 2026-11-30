@@ -187,7 +187,7 @@ const PhotoSection: React.FC<{
       <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-3">{subtitle}</p>
 
       {/* Uploaded thumbnails */}
-      <div className="grid grid-cols-4 gap-2">
+      <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
         {photos.map((p, i) => (
           <div key={p._id} className="relative group aspect-square rounded-lg overflow-hidden border border-white/60 dark:border-white/10 bg-slate-100 dark:bg-white/5">
             <img
