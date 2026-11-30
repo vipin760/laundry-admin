@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AdminLayout } from '../layouts/AdminLayout';
 import { TableFooter } from '../components/TableFooter';
+import { DatabaseBackupButton } from '../components/DatabaseBackupButton';
 import {
   Trash2,
   Clock,
@@ -98,10 +99,11 @@ export const DeleteRequestsPage: React.FC = () => {
 
   return (
     <AdminLayout>
-      <div className="p-6 space-y-6">
-        <div className="flex items-center justify-between">
+      <div className="lg:p-6 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-bold">Account Deletion Requests</h1>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <DatabaseBackupButton />
             <a href={accountDeletionApi.exportUrl('csv', statusFilter)}
                className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border text-sm hover:bg-gray-50">
               <Download size={16} /> CSV
@@ -126,13 +128,13 @@ export const DeleteRequestsPage: React.FC = () => {
 
         {/* Filters */}
         <div className="flex flex-wrap gap-3 items-center">
-          <div className="relative">
+          <div className="relative w-full sm:w-auto">
             <Search size={16} className="absolute left-3 top-2.5 text-gray-400" />
             <input
               value={search}
               onChange={(e) => { setPage(1); setSearch(e.target.value); }}
               placeholder="Search name / email / mobile"
-              className="pl-9 pr-3 py-2 border rounded-lg text-sm w-72"
+              className="pl-9 pr-3 py-2 border rounded-lg text-sm w-full sm:w-72"
             />
           </div>
           <select

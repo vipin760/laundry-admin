@@ -134,8 +134,8 @@ export const CouponsListPage: React.FC = () => {
 
   return (
     <AdminLayout>
-      <div className="p-6 space-y-6">
-        <div className="flex items-center justify-between">
+      <div className="lg:p-6 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-bold">Coupons</h1>
           <button
             onClick={() => navigate('/coupons/new')}
@@ -158,7 +158,7 @@ export const CouponsListPage: React.FC = () => {
 
         {/* Filters */}
         <div className="flex flex-wrap gap-3 items-center">
-          <div className="relative">
+          <div className="relative w-full sm:w-auto">
             <Search size={16} className="absolute left-3 top-2.5 text-gray-400" />
             <input
               value={search}
@@ -167,7 +167,7 @@ export const CouponsListPage: React.FC = () => {
                 setSearch(e.target.value);
               }}
               placeholder="Search coupon code / name"
-              className="pl-9 pr-3 py-2 border rounded-lg text-sm w-64"
+              className="pl-9 pr-3 py-2 border rounded-lg text-sm w-full sm:w-64"
             />
           </div>
           <select
@@ -185,8 +185,8 @@ export const CouponsListPage: React.FC = () => {
               </option>
             ))}
           </select>
-          <div className="flex items-center gap-2 text-sm text-gray-500">
-            <span>Expiry:</span>
+          <div className="flex flex-wrap items-center gap-2 text-sm text-gray-500 w-full sm:w-auto">
+            <span className="w-full sm:w-auto">Expiry:</span>
             <input
               type="date"
               value={expiryFrom}
@@ -194,7 +194,7 @@ export const CouponsListPage: React.FC = () => {
                 setPage(1);
                 setExpiryFrom(e.target.value);
               }}
-              className="border rounded-lg px-2 py-2 text-sm"
+              className="flex-1 min-w-0 sm:flex-none border rounded-lg px-2 py-2 text-sm"
             />
             <span>to</span>
             <input
@@ -204,7 +204,7 @@ export const CouponsListPage: React.FC = () => {
                 setPage(1);
                 setExpiryTo(e.target.value);
               }}
-              className="border rounded-lg px-2 py-2 text-sm"
+              className="flex-1 min-w-0 sm:flex-none border rounded-lg px-2 py-2 text-sm"
             />
           </div>
         </div>

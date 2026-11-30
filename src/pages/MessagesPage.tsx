@@ -36,6 +36,7 @@ export const MessagesPage: React.FC = () => {
   const socketRef = useRef<Socket | null>(null);
   const selectedIdRef = useRef<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const messageListRef = useRef<HTMLDivElement | null>(null);
   const typingTimeoutRef = useRef<number | null>(null);
   const isTypingRef = useRef(false);
 
@@ -136,7 +137,8 @@ export const MessagesPage: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const list = messageListRef.current;
+    list?.scrollTo({ top: list.scrollHeight, behavior: 'smooth' });
   }, [messages.length, selectedId]);
 
   async function loadConversations() {
@@ -345,14 +347,14 @@ export const MessagesPage: React.FC = () => {
         </div>
       )}
 
-      <div className="grid grid-cols-1 xl:grid-cols-[360px_1fr] gap-6 min-h-[680px]">
+      <div className="grid grid-cols-1 xl:grid-cols-[360px_1fr] gap-4 sm:gap-6">
         <section className="premium-card !p-0 overflow-hidden">
           <div className="p-5 border-b border-slate-100 dark:border-white/5">
             <p className="text-xs font-black uppercase tracking-widest text-slate-400">
               Conversations
             </p>
           </div>
-          <div className="max-h-[620px] overflow-y-auto">
+          <div className="max-h-[45dvh] xl:max-h-[620px] overflow-y-auto">
             {isLoadingInbox ? (
               <div className="h-48 flex items-center justify-center">
                 <Loader2 className="w-6 h-6 text-brand animate-spin" />
@@ -366,7 +368,13 @@ export const MessagesPage: React.FC = () => {
               conversations.map((conversation) => (
                 <button
                   key={conversation._id}
-                  onClick={() => loadMessages(conversation._id)}
+                  onClick={() => {
+                    loadMessages(conversation._id);
+                    // The chat sits below the list on smaller screens, so bring it into view.
+                    if (window.matchMedia('(max-width: 1279px)').matches) {
+                      document.getElementById('chat-panel')?.scrollIntoView({ behavior: 'smooth' });
+                    }
+                  }}
                   className={`w-full text-left p-4 border-b border-slate-100 dark:border-white/5 transition-colors ${
                     selectedId === conversation._id
                       ? 'bg-brand/10'
@@ -404,11 +412,11 @@ export const MessagesPage: React.FC = () => {
           </div>
         </section>
 
-        <section className="premium-card !p-0 overflow-hidden flex flex-col min-h-[680px]">
+        <section id="chat-panel" className="premium-card !p-0 overflow-hidden flex flex-col scroll-mt-20 h-[calc(100dvh-5.5rem)] xl:h-[calc(100dvh-14rem)] xl:min-h-[680px]">
           {selectedConversation ? (
             <>
-              <div className="p-5 border-b border-slate-100 dark:border-white/5 flex items-center justify-between gap-3">
-                <div className="flex-1 min-w-0">
+              <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-white/5 flex flex-wrap items-center justify-between gap-3">
+                <div className="basis-full sm:basis-0 flex-1 min-w-0">
                   <h2 className="text-lg font-bold text-slate-900 dark:text-white">
                     {selectedConversation.user?.name || 'Customer'}
                   </h2>
@@ -453,7 +461,7 @@ export const MessagesPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex-1 overflow-y-auto p-6 bg-slate-50/60 dark:bg-black/10">
+              <div ref={messageListRef} className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-6 bg-slate-50/60 dark:bg-black/10">
                 {isLoadingMessages ? (
                   <div className="h-full flex items-center justify-center">
                     <Loader2 className="w-6 h-6 text-brand animate-spin" />
@@ -472,7 +480,7 @@ export const MessagesPage: React.FC = () => {
                           className={`flex ${isAdmin ? 'justify-end' : 'justify-start'}`}
                         >
                           <div
-                            className={`max-w-[72%] rounded-2xl px-4 py-3 shadow-sm ${
+                            className={`max-w-[85%] sm:max-w-[72%] rounded-2xl px-4 py-3 shadow-sm ${
                               isAdmin
                                 ? 'bg-brand text-white rounded-br-md'
                                 : 'bg-white dark:bg-white/5 text-slate-800 dark:text-slate-100 border border-slate-100 dark:border-white/5 rounded-bl-md'
@@ -502,14 +510,14 @@ export const MessagesPage: React.FC = () => {
                   This ticket is resolved. Reopen it to send more messages.
                 </div>
               ) : (
-                <form onSubmit={sendMessage} className="p-5 border-t border-slate-100 dark:border-white/5">
+                <form onSubmit={sendMessage} className="p-3 sm:p-5 border-t border-slate-100 dark:border-white/5">
                   <div className="flex gap-3">
                     <input
                       value={draft}
                       onChange={(event) => handleDraftChange(event.target.value)}
                       maxLength={2000}
                       placeholder="Type a reply..."
-                      className="flex-1 px-4 py-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/5 focus:ring-1 focus:ring-brand focus:outline-none text-sm"
+                      className="flex-1 min-w-0 px-4 py-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/5 focus:ring-1 focus:ring-brand focus:outline-none text-sm"
                     />
                     <button
                       type="submit"

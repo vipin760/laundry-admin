@@ -11,14 +11,14 @@ import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { NotificationBell } from './NotificationBell';
 
-export const Navbar: React.FC = () => {
+export const Navbar: React.FC<{ onMenuClick: () => void }> = ({ onMenuClick }) => {
   const { theme, toggleTheme } = useTheme();
   const { user } = useAuth();
 
   return (
-    <header className="sticky top-0 z-40 bg-white/80 dark:bg-[#0C0C0C]/80 backdrop-blur-md border-b border-slate-200 dark:border-white/5 px-8 py-3 flex items-center justify-between transition-colors">
-      <div className="flex items-center gap-4">
-        <button className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 lg:hidden">
+    <header className="sticky top-0 z-40 bg-white/80 dark:bg-[#0C0C0C]/80 backdrop-blur-md border-b border-slate-200 dark:border-white/5 px-3 sm:px-5 lg:px-8 py-3 flex items-center justify-between gap-3 transition-colors">
+      <div className="flex items-center gap-2 min-w-0">
+        <button type="button" onClick={onMenuClick} aria-label="Open menu" aria-controls="admin-sidebar" className="p-2 text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 lg:hidden">
           <LayoutGrid size={20} />
         </button>
         <div className="flex items-center gap-2 text-sm">
@@ -26,9 +26,9 @@ export const Navbar: React.FC = () => {
         </div>
       </div>
 
-      <div className="flex items-center gap-6">
+      <div className="flex items-center gap-2 sm:gap-4 lg:gap-6">
         {/* Search Bar */}
-        <div className="hidden md:flex items-center gap-2 bg-slate-100 dark:bg-white/5 px-4 py-2 rounded-lg border border-transparent focus-within:border-brand transition-all w-64 group">
+        <div className="hidden xl:flex items-center gap-2 bg-slate-100 dark:bg-white/5 px-4 py-2 rounded-lg border border-transparent focus-within:border-brand transition-all w-64 group">
           <Search size={16} className="text-slate-400 group-focus-within:text-brand" />
           <input 
             type="text" 
@@ -39,8 +39,8 @@ export const Navbar: React.FC = () => {
         </div>
 
         {/* Action Icons */}
-        <div className="flex items-center gap-4 border-r border-slate-200 dark:border-white/10 pr-6">
-          <button className="flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-white/5 px-3 py-1.5 rounded-lg hover:bg-slate-200 transition-all">
+        <div className="flex items-center gap-1 sm:gap-4 border-r border-slate-200 dark:border-white/10 pr-2 sm:pr-4 lg:pr-6">
+          <button className="hidden md:flex items-center gap-2 whitespace-nowrap text-xs font-bold text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-white/5 px-3 py-1.5 rounded-lg hover:bg-slate-200 transition-all">
             <Globe size={14} />
             <span>US English</span>
             <ChevronDown size={14} />
@@ -61,7 +61,7 @@ export const Navbar: React.FC = () => {
           <div className="w-8 h-8 rounded-lg bg-brand flex items-center justify-center text-white font-bold text-xs">
             {user?.email.charAt(0).toUpperCase()}
           </div>
-          <div className="hidden sm:block">
+          <div className="hidden md:block">
             <div className="flex items-center gap-1">
               <span className="text-sm font-bold text-slate-700 dark:text-slate-200 capitalize">
                 {user?.email.split('@')[0]}

@@ -43,7 +43,7 @@ function formatRemaining(ms: number): string {
  * which already triggers a refresh via the existing 'order:updated' socket
  * event (see OrdersPage.tsx) and re-renders this with fresh props.
  */
-export const SlaCountdown: React.FC<{ order: Order }> = ({ order }) => {
+export const SlaCountdown: React.FC<{ order: Order; compact?: boolean }> = ({ order, compact }) => {
   const [, forceTick] = useState(0);
 
   useEffect(() => {
@@ -57,14 +57,24 @@ export const SlaCountdown: React.FC<{ order: Order }> = ({ order }) => {
   const deadline = new Date(order.slaDeadline);
   const msRemaining = deadline.getTime() - Date.now();
 
+  const fullDeadline = deadline.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+  const remaining = formatRemaining(msRemaining);
+
   return (
-    <div className="flex items-center gap-2 flex-wrap">
-      <span className="inline-flex items-center gap-1 text-xs text-slate-600 dark:text-slate-300">
+    <div className={compact ? 'flex flex-col items-start gap-1' : 'flex items-center gap-2 flex-wrap'}>
+      <span
+        title={compact ? fullDeadline : undefined}
+        className={`inline-flex items-center gap-1 text-xs text-slate-600 dark:text-slate-300 ${compact ? 'whitespace-nowrap' : ''}`}
+      >
         <Timer size={13} className="text-slate-400" />
-        {MILESTONE_LABELS[order.slaMilestone]}: {deadline.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
+        {MILESTONE_LABELS[order.slaMilestone]}:{' '}
+        {compact
+          ? deadline.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
+          : fullDeadline}
       </span>
-      <span className={`px-2 py-0.5 rounded-full text-[10px] font-black border ${STATUS_STYLE[order.slaStatus]}`}>
-        {STATUS_LABEL[order.slaStatus]} · {formatRemaining(msRemaining)}
+      <span className={`whitespace-nowrap px-2 py-0.5 rounded-full text-[10px] font-black border ${STATUS_STYLE[order.slaStatus]}`}>
+        {/* "Overdue" is already the status label, so compact rows don't repeat it. */}
+        {STATUS_LABEL[order.slaStatus]} · {compact ? remaining.replace(' overdue', '') : remaining}
       </span>
     </div>
   );

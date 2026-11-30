@@ -15,6 +15,19 @@ export interface DashboardSummary {
     byStatus: { status: OrderStatus; count: number }[];
   };
   services: { total: number };
+  /** Since midnight, India time. Absent while an older server is still running. */
+  today?: {
+    received: OrderTally;
+    completed: OrderTally;
+    pending: OrderTally;
+    cancelled: OrderTally;
+    collected: OrderTally;
+  };
+}
+
+export interface OrderTally {
+  count: number;
+  amount: number;
 }
 
 const TIMEOUT_MS = 15_000;

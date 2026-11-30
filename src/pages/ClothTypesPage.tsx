@@ -236,7 +236,7 @@ export const ClothTypesPage: React.FC = () => {
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label className="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Category</label>
           <select
@@ -268,7 +268,7 @@ export const ClothTypesPage: React.FC = () => {
         )}
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label className="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2">
             Instant Rate (₹){!isSmartPass && ' *'}
@@ -365,7 +365,7 @@ export const ClothTypesPage: React.FC = () => {
               Remove
             </button>
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-500 mb-1">Discount Instant (₹)</label>
               <input
@@ -436,23 +436,23 @@ export const ClothTypesPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
         <div>
-          <h1 className="text-4xl font-black text-slate-900 dark:text-white tracking-tight">Cloth Types</h1>
+          <h1 className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">Cloth Types</h1>
           <p className="text-slate-500 dark:text-slate-400 mt-1 font-medium">Manage cloth types and pricing for itemized orders</p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="relative group">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+          <div className="relative group w-full sm:w-auto">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5 group-focus-within:text-indigo-600 transition-colors" />
             <input
               type="text"
               placeholder="Search cloth types..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 pr-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full md:w-64 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all shadow-sm"
+              className="pl-10 pr-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full sm:w-64 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all shadow-sm"
             />
           </div>
           <button
-            className="btn-premium whitespace-nowrap"
+            className="btn-premium whitespace-nowrap justify-center"
             onClick={() => setIsCreateModalOpen(true)}
           >
             <Plus size={20} />
@@ -608,7 +608,7 @@ export const ClothTypesPage: React.FC = () => {
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative bg-white dark:bg-slate-900 rounded-3xl p-8 w-full max-w-lg shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto"
+              className="relative bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-8 w-full max-w-lg shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto"
             >
               <div className="absolute top-0 left-0 w-full h-2 bg-indigo-600" />
               <div className="flex justify-between items-center mb-8">
@@ -670,7 +670,7 @@ export const ClothTypesPage: React.FC = () => {
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative bg-white dark:bg-slate-900 rounded-3xl p-8 w-full max-w-lg shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto"
+              className="relative bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-8 w-full max-w-lg shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto"
             >
               <div className="absolute top-0 left-0 w-full h-2 bg-indigo-600" />
               <div className="flex justify-between items-center mb-8">
@@ -732,7 +732,7 @@ export const ClothTypesPage: React.FC = () => {
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative bg-white dark:bg-slate-900 rounded-3xl p-8 w-full max-w-md shadow-2xl overflow-hidden"
+              className="relative bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-8 w-full max-w-md shadow-2xl overflow-hidden"
             >
               <div className="absolute top-0 left-0 w-full h-2 bg-red-600" />
               <div className="flex justify-between items-center mb-6">

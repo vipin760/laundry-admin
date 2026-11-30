@@ -18,9 +18,16 @@ import {
   BarChart3,
   UserX,
   Ticket,
+  X,
 } from 'lucide-react';
 
-export const Sidebar: React.FC = () => {
+interface SidebarProps {
+  /** Drawer state; ignored on large screens, where the sidebar is always shown. */
+  open: boolean;
+  onClose: () => void;
+}
+
+export const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
   const navigate = useNavigate();
   const { logout, user } = useAuth();
 
@@ -80,9 +87,9 @@ export const Sidebar: React.FC = () => {
   ];
 
   return (
-    <aside className="fixed left-0 top-0 h-screen w-64 bg-white dark:bg-[#0A0A0A] text-slate-500 dark:text-slate-400 flex flex-col z-50 border-r border-slate-200 dark:border-white/5 transition-colors">
+    <aside id="admin-sidebar" className={`fixed left-0 top-0 h-dvh w-64 max-w-[85vw] bg-white dark:bg-[#0A0A0A] text-slate-500 dark:text-slate-400 flex flex-col z-50 border-r border-slate-200 dark:border-white/5 transition-[translate,visibility,background-color] duration-300 lg:translate-x-0 lg:visible ${open ? 'translate-x-0 visible shadow-2xl lg:shadow-none' : '-translate-x-full invisible'}`}>
       {/* Brand Header */}
-      <div className="p-6 flex items-center gap-3">
+      <div className="p-4 lg:p-6 flex items-center gap-3">
         <div className="w-8 h-8 bg-brand rounded-lg flex items-center justify-center">
           <img src={brandLogo} alt="Brand Logo" className="w-full h-full object-contain" />
         </div>
@@ -92,6 +99,9 @@ export const Sidebar: React.FC = () => {
           </h1>
           <p className="text-[10px] text-slate-500 mt-1">Manage everything in one place</p>
         </div>
+        <button type="button" onClick={onClose} aria-label="Close menu" className="ml-auto -mr-2 p-2 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 lg:hidden">
+          <X size={18} />
+        </button>
       </div>
 
       {/* Navigation Groups */}
@@ -106,6 +116,7 @@ export const Sidebar: React.FC = () => {
                 <NavLink
                   key={item.to}
                   to={item.to}
+                  onClick={onClose}
                   className={({ isActive }) => `
                     flex items-center justify-between px-4 py-2 rounded-lg transition-all duration-200 group
                     ${isActive

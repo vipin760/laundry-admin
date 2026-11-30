@@ -81,3 +81,95 @@
 ::-webkit-scrollbar-thumb {
   @apply bg-slate-300 dark:bg-slate-700 rounded-full;
 }
+
+/* ── Phones: each table row becomes a labelled card ───────────────────────── */
+@media (max-width: 767px) {
+  .stack-table,
+  .stack-table tbody,
+  .stack-table tr,
+  .stack-table td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .stack-table thead {
+    display: none;
+  }
+
+  .stack-table tbody tr {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid rgb(148 163 184 / 0.25);
+  }
+
+  .stack-table tbody td {
+    display: grid;
+    grid-template-columns: minmax(5.5rem, auto) minmax(0, 1fr);
+    column-gap: 0.75rem;
+    align-items: center;
+    padding: 0.375rem 0.875rem !important;
+    max-width: none !important;
+    text-align: right !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+
+  .stack-table tbody td[data-label]:not([data-label=''])::before {
+    content: attr(data-label);
+    grid-column: 1;
+    grid-row: 1 / span 12;
+    align-self: start;
+    padding-top: 0.15rem;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: left;
+    color: #94a3b8;
+  }
+
+  .stack-table tbody td > * {
+    grid-column: 2;
+    justify-self: end;
+    max-width: 100%;
+  }
+
+  /* The first column names the row, so it spans the card without a heading. */
+  .stack-table tbody td:first-child,
+  .stack-table tbody td[data-label=''] {
+    display: block;
+    text-align: left !important;
+  }
+
+  .stack-table tbody td:first-child > *,
+  .stack-table tbody td[data-label=''] > * {
+    justify-self: start;
+  }
+
+  .stack-table tbody td:first-child::before {
+    content: none !important;
+  }
+
+  .stack-table tbody td[colspan] {
+    text-align: center !important;
+  }
+
+  /* Let long names wrap rather than being cut off. */
+  .stack-table tbody td .truncate {
+    white-space: normal;
+  }
+
+  /* Stops iOS Safari zooming the page when a field is focused. */
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Larger screens: a table wider than its card scrolls instead of being cut off. */
+@media (min-width: 768px) {
+  main :has(> table) {
+    overflow-x: auto;
+  }
+}

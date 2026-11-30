@@ -115,7 +115,7 @@ const AddressForm: React.FC<AddressFormProps> = ({ initial = BLANK, onSave, onCa
       </div>
 
       {/* ── Manual fields ── */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <Field label="House / Flat No." value={form.houseNo ?? ''} onChange={(v) => set('houseNo', v)} />
         <Field label="Building Name" value={form.buildingName ?? ''} onChange={(v) => set('buildingName', v)} />
         <Field label="Street" value={form.street ?? ''} onChange={(v) => set('street', v)} />
@@ -127,7 +127,7 @@ const AddressForm: React.FC<AddressFormProps> = ({ initial = BLANK, onSave, onCa
       </div>
 
       {/* Lat / Lng */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <Field
           label="Latitude (auto-filled)"
           value={form.lat !== undefined ? String(form.lat) : ''}
