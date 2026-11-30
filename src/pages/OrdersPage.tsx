@@ -15,7 +15,7 @@ import {
 
   Phone, User, Scale, Receipt, ShieldCheck, Filter,
 
-  ArrowUpDown, ArrowUp, ArrowDown, KeyRound, Printer, Ban,
+  ArrowUpDown, ArrowUp, ArrowDown, KeyRound, Printer, Ban, Pencil,
 
 } from 'lucide-react';
 
@@ -38,6 +38,7 @@ import { ClothTypeCombobox } from '../components/ClothTypeCombobox';
 import { BillingBreakdown } from '../components/BillingBreakdown';
 
 import { ItemizedBreakdown } from '../components/ItemizedBreakdown';
+import { ReviseBillModal, billEditBlockedReason } from '../components/ReviseBillModal';
 
 import { SlaCountdown } from '../components/SlaCountdown';
 
@@ -252,6 +253,7 @@ const OrderDetailPanel: React.FC<{
 }> = ({ order, onClose, onUpdated, onOrderChange }) => {
 
   const { updateStatus } = useOrdersStore();
+  const [showReviseBill, setShowReviseBill] = useState(false);
 
   const nextStatus = getNextStatus(order);
 
@@ -665,6 +667,14 @@ const OrderDetailPanel: React.FC<{
 
           <OrderPaymentCard order={order} onChanged={onUpdated} />
 
+          {showReviseBill && (
+            <ReviseBillModal
+              order={order}
+              onClose={() => setShowReviseBill(false)}
+              onSaved={(updated) => { setShowReviseBill(false); onOrderChange(updated); onUpdated(); }}
+            />
+          )}
+
           {/* Order info */}
 
           <div className="rounded-xl border border-slate-100 dark:border-white/5 divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
@@ -754,6 +764,23 @@ const OrderDetailPanel: React.FC<{
               }
 
               <ItemizedBreakdown order={order} />
+              {order.billAmount != null && (() => {
+                const blocked = billEditBlockedReason(order);
+                return (
+                  <div className="mt-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowReviseBill(true)}
+                      disabled={!!blocked}
+                      title={blocked ?? 'Edit the items on this bill'}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg border border-blue-200 text-blue-700 bg-blue-50 hover:bg-blue-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <Pencil size={13}/> Edit bill
+                    </button>
+                    {blocked && <p className="mt-1 text-[11px] text-slate-400">{blocked}</p>}
+                  </div>
+                );
+              })()}
 
               <BillingBreakdown order={order} />
 

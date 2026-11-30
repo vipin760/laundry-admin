@@ -5,18 +5,16 @@ import {
   Users,
   UserPlus,
   PackageOpen,
-  Loader2,
   IndianRupee,
   WashingMachine,
   ClipboardList,
   ShoppingBag,
 } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { usersApi } from '../api/usersApi';
-import type { User } from '../api/usersApi';
-import { ordersApi, STATUS_LABELS } from '../api/ordersApi';
-import type { Order, OrderStatus } from '../api/ordersApi';
-import { servicesApi } from '../api/servicesApi';
+import { dashboardApi } from '../api/dashboardApi';
+import type { DashboardSummary } from '../api/dashboardApi';
+import { STATUS_LABELS } from '../api/ordersApi';
+import type { OrderStatus } from '../api/ordersApi';
 
 // Donut / legend colours per order status
 const STATUS_COLORS: Record<OrderStatus, { hex: string; bg: string }> = {
@@ -30,96 +28,69 @@ const STATUS_COLORS: Record<OrderStatus, { hex: string; bg: string }> = {
   CANCELLED:        { hex: '#ef4444', bg: 'bg-red-500' },
 };
 
-const ACTIVE_STATUSES: OrderStatus[] = [
-  'ORDER_PLACED', 'PICKUP_ASSIGNED', 'ITEMIZED', 'PROCESSING', 'OUT_FOR_DELIVERY', 'READY_FOR_PICKUP',
-];
+/** Shown until the first figures arrive, so the layout is visible immediately. */
+const DashboardSkeleton: React.FC = () => (
+  <div role="status" aria-label="Loading dashboard" className="animate-pulse">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-4 sm:gap-6 mb-10">
+      {Array.from({ length: 6 }, (_, i) => (
+        <div key={i} className="premium-card !p-5 h-[86px]">
+          <div className="h-full rounded-lg bg-slate-100 dark:bg-white/5" />
+        </div>
+      ))}
+    </div>
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="lg:col-span-2 premium-card min-h-[450px]" />
+      <div className="premium-card min-h-[450px]" />
+    </div>
+  </div>
+);
+
+/** 'YYYY-MM' → 'Jan' */
+const monthLabel = (month: string) => {
+  const [year, m] = month.split('-').map(Number);
+  return new Date(year, m - 1, 1).toLocaleString('en', { month: 'short' });
+};
 
 export const HomePage: React.FC = () => {
   const navigate = useNavigate();
 
-  const [users, setUsers] = useState<User[]>([]);
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [ordersTotal, setOrdersTotal] = useState(0);
-  const [servicesTotal, setServicesTotal] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
+  const [summary, setSummary] = useState<DashboardSummary | null>(dashboardApi.getCachedSummary);
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
-      try {
-        const [usersRes, ordersRes, servicesRes] = await Promise.all([
-          usersApi.getUsers(),
-          ordersApi.getOrders({ page: 1, limit: 1000, sortField: 'createdAt', sortDir: 'desc' }),
-          servicesApi.getServices(),
-        ]);
-        if (cancelled) return;
-        setUsers(usersRes);
-        setOrders(ordersRes.data);
-        setOrdersTotal(ordersRes.total || ordersRes.data.length);
-        setServicesTotal(servicesRes.total || servicesRes.data.length);
-      } catch (e: any) {
-        if (!cancelled) setError(e.message || 'Failed to load dashboard data');
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    })();
+    dashboardApi.getSummary()
+      .then((data) => {
+        if (!cancelled) setSummary(data);
+      })
+      .catch((e: unknown) => {
+        if (!cancelled) setError(e instanceof Error ? e.message : 'Failed to load dashboard data');
+      });
     return () => { cancelled = true; };
-  }, []);
+  }, [attempt]);
 
-  // ── Derived metrics ────────────────────────────────────────────────────────
-  const metrics = useMemo(() => {
-    const customers = users.filter((u) => u.role === 'user');
-
-    const now = new Date();
-    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-    const newThisMonth = customers.filter(
-      (u) => new Date(u.createdAt) >= monthStart,
-    ).length;
-
-    const activeOrders = orders.filter((o) =>
-      ACTIVE_STATUSES.includes(o.status),
-    ).length;
-
-    const revenue = orders
-      .filter((o) => o.status === 'COMPLETED')
-      .reduce((sum, o) => sum + (o.billAmount ?? o.totalAmount ?? 0), 0);
-
-    return { customers: customers.length, newThisMonth, activeOrders, revenue };
-  }, [users, orders]);
+  const retry = () => {
+    setError(null);
+    setAttempt((n) => n + 1);
+  };
 
   // Customer growth — new customers per month, last 12 months
   const growth = useMemo(() => {
-    const now = new Date();
-    const months: { label: string; count: number }[] = [];
-    for (let i = 11; i >= 0; i--) {
-      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      months.push({
-        label: d.toLocaleString('en', { month: 'short' }),
-        count: 0,
-      });
-    }
-    const startIndex = new Date(now.getFullYear(), now.getMonth() - 11, 1);
-    users
-      .filter((u) => u.role === 'user')
-      .forEach((u) => {
-        const created = new Date(u.createdAt);
-        if (created >= startIndex) {
-          const idx =
-            (created.getFullYear() - startIndex.getFullYear()) * 12 +
-            (created.getMonth() - startIndex.getMonth());
-          if (idx >= 0 && idx < 12) months[idx].count++;
-        }
-      });
+    const months = (summary?.customers.growth ?? []).map((m) => ({
+      label: monthLabel(m.month),
+      count: m.count,
+    }));
     const max = Math.max(1, ...months.map((m) => m.count));
     return { months, max };
-  }, [users]);
+  }, [summary]);
 
   // Orders by status — donut segments + legend
   const byStatus = useMemo(() => {
-    const counts = new Map<OrderStatus, number>();
-    orders.forEach((o) => counts.set(o.status, (counts.get(o.status) ?? 0) + 1));
-    const total = orders.length;
+    const counts = new Map<OrderStatus, number>(
+      (summary?.orders.byStatus ?? []).map((s) => [s.status, s.count]),
+    );
+    const total = summary?.orders.total ?? 0;
     const entries = (Object.keys(STATUS_LABELS) as OrderStatus[])
       .filter((s) => (counts.get(s) ?? 0) > 0)
       .map((s) => ({
@@ -141,18 +112,18 @@ export const HomePage: React.FC = () => {
       : 'conic-gradient(#e2e8f0 0deg 360deg)';
 
     return { entries, total, gradient };
-  }, [orders]);
+  }, [summary]);
 
   const fmtINR = (n: number) =>
     '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 0 });
 
   const stats = [
-    { label: 'Total Customers', value: String(metrics.customers), icon: Users, color: 'text-blue-600', bg: 'bg-blue-50 dark:bg-blue-500/10' },
-    { label: 'New This Month', value: String(metrics.newThisMonth), icon: UserPlus, color: 'text-emerald-600', bg: 'bg-emerald-50 dark:bg-emerald-500/10' },
-    { label: 'Total Orders', value: String(ordersTotal), icon: ShoppingBag, color: 'text-indigo-600', bg: 'bg-indigo-50 dark:bg-indigo-500/10' },
-    { label: 'Active Orders', value: String(metrics.activeOrders), icon: ClipboardList, color: 'text-amber-600', bg: 'bg-amber-50 dark:bg-amber-500/10' },
-    { label: 'Revenue (Completed)', value: fmtINR(metrics.revenue), icon: IndianRupee, color: 'text-emerald-600', bg: 'bg-emerald-50 dark:bg-emerald-500/10' },
-    { label: 'Services', value: String(servicesTotal), icon: WashingMachine, color: 'text-violet-600', bg: 'bg-violet-50 dark:bg-violet-500/10' },
+    { label: 'Total Customers', value: String(summary?.customers.total ?? 0), icon: Users, color: 'text-blue-600', bg: 'bg-blue-50 dark:bg-blue-500/10' },
+    { label: 'New This Month', value: String(summary?.customers.newThisMonth ?? 0), icon: UserPlus, color: 'text-emerald-600', bg: 'bg-emerald-50 dark:bg-emerald-500/10' },
+    { label: 'Total Orders', value: String(summary?.orders.total ?? 0), icon: ShoppingBag, color: 'text-indigo-600', bg: 'bg-indigo-50 dark:bg-indigo-500/10' },
+    { label: 'Active Orders', value: String(summary?.orders.active ?? 0), icon: ClipboardList, color: 'text-amber-600', bg: 'bg-amber-50 dark:bg-amber-500/10' },
+    { label: 'Revenue (Completed)', value: fmtINR(summary?.orders.revenue ?? 0), icon: IndianRupee, color: 'text-emerald-600', bg: 'bg-emerald-50 dark:bg-emerald-500/10' },
+    { label: 'Services', value: String(summary?.services.total ?? 0), icon: WashingMachine, color: 'text-violet-600', bg: 'bg-violet-50 dark:bg-violet-500/10' },
   ];
 
   return (
@@ -182,16 +153,14 @@ export const HomePage: React.FC = () => {
       </div>
 
       {error && (
-        <div className="mb-8 p-4 bg-red-50 dark:bg-red-500/10 text-red-600 border border-red-100 dark:border-red-500/20 rounded-2xl font-semibold">
-          {error}
+        <div role="alert" className="mb-8 p-4 flex flex-wrap items-center justify-between gap-3 bg-red-50 dark:bg-red-500/10 text-red-600 border border-red-100 dark:border-red-500/20 rounded-2xl font-semibold">
+          <span>{error}{summary ? ' Showing the last loaded figures.' : ''}</span>
+          <button type="button" onClick={retry} className="btn-brand text-sm">Retry</button>
         </div>
       )}
 
-      {isLoading ? (
-        <div className="flex flex-col items-center justify-center py-32 gap-4">
-          <Loader2 className="w-10 h-10 text-brand animate-spin" />
-          <p className="text-slate-500 font-bold uppercase tracking-widest text-xs">Loading dashboard…</p>
-        </div>
+      {!summary ? (
+        error ? null : <DashboardSkeleton />
       ) : (
         <>
           {/* Stats Cards Grid */}
