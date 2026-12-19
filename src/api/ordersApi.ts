@@ -202,6 +202,9 @@ export interface Order {
 
   /** True when this order is a still-Pending (ORDER_PLACED) order whose scheduled pickup window has passed — eligible for admin cancellation. */
   canAdminCancel?: boolean;
+
+  /** This admin has not opened the order yet (per admin, from the server). */
+  isNew?: boolean;
   cancelledBy?: string;
   cancelledAt?: string;
   cancellationReason?: string;

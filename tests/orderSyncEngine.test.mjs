@@ -27,9 +27,10 @@ function makeServer() {
       const u = unreadFor(adminId);
       return { data: [...u].reverse().slice(0, limit), count: u.length };
     },
-    async markRead({ upTo }) {
+    async markRead({ upTo, orderIds }) {
       calls.markRead++;
-      state(adminId).upTo = Math.max(state(adminId).upTo, Number(upTo));
+      if (upTo !== undefined) state(adminId).upTo = Math.max(state(adminId).upTo, Number(upTo));
+      for (const id of orderIds ?? []) state(adminId).acked.add(id);
       return { unreadCount: unreadFor(adminId).length };
     },
   });
@@ -236,6 +237,17 @@ test('reset forgets cursor and alert memory (logout)', async () => {
   assert.equal(engine.cursor, null);
   const again = new OrderSyncEngine(server.api('a'), storage, 'a');
   assert.deepEqual(ids(await again.run()), [o._id]);
+});
+
+test('opening one order clears it for this admin only', async () => {
+  const server = makeServer();
+  const e1 = new OrderSyncEngine(server.api('admin-1'), memoryStorage(), 'admin-1');
+  const e2 = new OrderSyncEngine(server.api('admin-2'), memoryStorage(), 'admin-2');
+  await e1.run(); await e2.run();
+  const a = server.place(); server.place('drop_at_shop');
+  await e1.run(); await e2.run();
+  assert.equal(await e1.markSeen([a._id]), 1);
+  assert.equal((await e2.run()).unreadCount, 2);
 });
 
 /* ── session expiry helpers ───────────────────────────────────────────────── */

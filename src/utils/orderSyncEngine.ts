@@ -203,6 +203,14 @@ export class OrderSyncEngine {
     return this.unreadCount;
   }
 
+  /** The admin opened these orders: they stop being "New" for this admin only. */
+  async markSeen(orderIds: string[]): Promise<number> {
+    if (!orderIds.length) return this.unreadCount;
+    const res = await this.api.markRead({ orderIds });
+    this.unreadCount = res.unreadCount;
+    return this.unreadCount;
+  }
+
   /** Forget everything (called on logout). */
   reset() {
     this.alerted = [];

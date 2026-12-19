@@ -41,6 +41,10 @@ interface OrderSirenContextType {
   unreadOrderCount: number;
   /** Mark everything seen so far as read for this admin. */
   acknowledgeOrders: () => Promise<void>;
+  /** The admin opened an order: clear its "New" tag (this admin only). */
+  markOrderSeen: (orderId: string) => Promise<void>;
+  /** Grows by one for every new order alerted in this session. */
+  newOrderTick: number;
   /** Force an immediate resync (e.g. a "Refresh" button). */
   syncNow: () => Promise<void>;
 }
@@ -62,6 +66,7 @@ export const OrderSirenProvider: React.FC<{ children: ReactNode }> = ({ children
   const [lastPaymentEvent, setLastPaymentEvent] = useState<OrderSirenContextType['lastPaymentEvent']>(null);
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>('connecting');
   const [unreadOrderCount, setUnreadOrderCount] = useState(0);
+  const [newOrderTick, setNewOrderTick] = useState(0);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -97,6 +102,16 @@ export const OrderSirenProvider: React.FC<{ children: ReactNode }> = ({ children
     }
   }, []);
 
+  const markOrderSeen = useCallback(async (orderId: string) => {
+    const engine = engineRef.current;
+    if (!engine) return;
+    try {
+      setUnreadOrderCount(await engine.markSeen([orderId]));
+    } catch {
+      /* the next sync restores the real count */
+    }
+  }, []);
+
   const syncNow = useCallback(() => syncNowRef.current(), []);
 
   // Persistent socket + sync engine — lives above <Routes> so alerts keep
@@ -120,6 +135,7 @@ export const OrderSirenProvider: React.FC<{ children: ReactNode }> = ({ children
     // One place decides how a *new* order alerts, whatever route it came by.
     const alertFor = (orders: Array<{ orderNumber?: string; pickupType?: string }>) => {
       if (!orders.length) return;
+      setNewOrderTick((n) => n + orders.length);
       setPendingOrders((prev) => [
         ...prev,
         ...orders.map((o) => ({ orderNumber: o.orderNumber ?? '', pickupType: o.pickupType })),
@@ -321,7 +337,6 @@ export const OrderSirenProvider: React.FC<{ children: ReactNode }> = ({ children
 
   const handleBannerClick = () => {
     stopSiren();
-    void acknowledgeOrders();
     navigate('/orders');
   };
 
@@ -340,6 +355,8 @@ export const OrderSirenProvider: React.FC<{ children: ReactNode }> = ({ children
         connectionStatus,
         unreadOrderCount,
         acknowledgeOrders,
+        markOrderSeen,
+        newOrderTick,
         syncNow,
       }}>
       {children}
