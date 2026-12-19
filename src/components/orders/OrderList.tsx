@@ -29,6 +29,14 @@ interface OrderActions {
 const dateTime = (value: string) =>
   new Date(value).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
+/** Small tag for orders this admin has not opened yet. */
+const NewTag: React.FC<{ order: Order }> = ({ order }) =>
+  order.isNew ? (
+    <span className="ml-1.5 inline-flex shrink-0 items-center rounded-full bg-red-500 px-1.5 py-px align-middle font-sans text-[9px] font-black uppercase leading-[14px] tracking-wide text-white">
+      New
+    </span>
+  ) : null;
+
 const orderNumber = (order: Order) => `#${order.orderNumber ?? order._id.slice(-6).toUpperCase()}`;
 
 const itemNames = (order: Order) => order.items.map((i) => i.serviceName ?? i.name).join(', ') || '—';
@@ -117,7 +125,10 @@ const OrderCard: React.FC<OrderActions> = ({ order, onOpen, onPrint }) => (
   >
     <div className="flex items-start justify-between gap-3 px-4 pt-3 pb-2">
       <div className="min-w-0">
-        <p className="font-mono text-sm font-bold text-slate-900 dark:text-white">{orderNumber(order)}</p>
+        <p className="font-mono text-sm font-bold text-slate-900 dark:text-white">
+          {orderNumber(order)}
+          <NewTag order={order} />
+        </p>
         <p className="text-[11px] text-slate-400">{dateTime(order.createdAt)}</p>
       </div>
       <OrderStatusBadge status={order.status} />
@@ -237,7 +248,10 @@ const OrderTable: React.FC<OrderListProps> = ({ orders, onOpen, onPrint, ...sort
         {orders.map((order) => (
           <tr key={order._id} onClick={() => onOpen(order)} className="cursor-pointer hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors">
             <td className={`${TD} pl-4 whitespace-nowrap`}>
-              <p className="font-mono text-xs font-bold text-slate-900 dark:text-white">{orderNumber(order)}</p>
+              <p className="font-mono text-xs font-bold text-slate-900 dark:text-white">
+                {orderNumber(order)}
+                <NewTag order={order} />
+              </p>
               <p className="mt-0.5 text-[11px] text-slate-400">{dateTime(order.createdAt)}</p>
             </td>
             <td className={`${TD} min-w-32 max-w-52`}>
