@@ -1655,7 +1655,32 @@ export const OrdersPage: React.FC = () => {
   // this page open does not stop the siren — only an explicit click on the
   // banner/notification (or the 30s timeout) does, so it can't be missed.
 
-  const { lastEventAt, lastPaymentEvent } = useOrderSiren();
+  const { lastEventAt, lastPaymentEvent, unreadOrderCount, acknowledgeOrders } = useOrderSiren();
+
+  // New orders only appear at the top of the default view (page 1, newest
+  // first, no filter or search). Anywhere else the admin could miss them, so
+  // they are only counted as "seen" in the default view; elsewhere a banner
+  // offers a one-click jump back to it.
+  const isDefaultView =
+    page === 1 && !statusFilter && !debouncedSearch && (!sortField || (sortField === 'createdAt' && sortDir === 'desc'));
+  const [tabVisible, setTabVisible] = useState(() => document.visibilityState === 'visible');
+  useEffect(() => {
+    const onVis = () => setTabVisible(document.visibilityState === 'visible');
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
+  useEffect(() => {
+    if (isDefaultView && tabVisible && !isLoading && unreadOrderCount > 0) void acknowledgeOrders();
+  }, [isDefaultView, tabVisible, isLoading, unreadOrderCount, orders, acknowledgeOrders]);
+
+  const showNewOrders = () => {
+    setSearch('');
+    setDebouncedSearch('');
+    setStatusFilter('');
+    setSortField(undefined);
+    setSortDir('desc');
+    setPage(1);
+  };
 
   useEffect(() => {
     if (lastEventAt) loadRef.current();
@@ -1740,6 +1765,21 @@ export const OrdersPage: React.FC = () => {
       </div>
 
 
+
+      {/* New orders hidden by the current filter / page / sort */}
+
+      {!isDefaultView && unreadOrderCount > 0 && (
+        <button
+          type="button"
+          onClick={showNewOrders}
+          className="w-full mb-4 flex items-center justify-between gap-3 rounded-xl border border-amber-300/60 bg-amber-50 dark:bg-amber-500/10 px-4 py-2.5 text-left text-sm font-semibold text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-500/20 transition-colors"
+        >
+          <span>
+            {unreadOrderCount} new order{unreadOrderCount !== 1 ? 's' : ''} not shown in this view
+          </span>
+          <span className="shrink-0 underline">Show new orders</span>
+        </button>
+      )}
 
       {/* Filter bar */}
 

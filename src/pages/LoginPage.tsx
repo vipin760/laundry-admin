@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { AUTH_NOTICE_KEY } from '../context/authNotice';
 import { 
   Mail, 
   Lock, 
@@ -18,7 +19,22 @@ export const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState('');
+  // A forced sign-out (expired session) leaves a one-time notice. Read it
+  // purely here; clear it in an effect so a double render can't lose it.
+  const [error, setError] = useState(() => {
+    try {
+      return sessionStorage.getItem(AUTH_NOTICE_KEY) ?? '';
+    } catch {
+      return '';
+    }
+  });
+  useEffect(() => {
+    try {
+      sessionStorage.removeItem(AUTH_NOTICE_KEY);
+    } catch {
+      /* ignore */
+    }
+  }, []);
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {

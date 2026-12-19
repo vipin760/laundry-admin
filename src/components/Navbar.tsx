@@ -10,6 +10,7 @@ import {
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { NotificationBell } from './NotificationBell';
+import { ConnectionStatusPill } from './ConnectionStatusPill';
 
 export const Navbar: React.FC<{ onMenuClick: () => void }> = ({ onMenuClick }) => {
   const { theme, toggleTheme } = useTheme();
@@ -37,6 +38,8 @@ export const Navbar: React.FC<{ onMenuClick: () => void }> = ({ onMenuClick }) =
           />
           <kbd className="shrink-0 whitespace-nowrap font-sans text-[10px] font-semibold leading-4 bg-white dark:bg-white/10 px-1.5 rounded text-slate-400 border border-slate-200 dark:border-white/10">Ctrl K</kbd>
         </div>
+
+        <ConnectionStatusPill />
 
         {/* Action Icons */}
         <div className="flex items-center gap-1 sm:gap-4 border-r border-slate-200 dark:border-white/10 pr-2 sm:pr-4 lg:pr-6">

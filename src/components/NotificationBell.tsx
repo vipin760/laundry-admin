@@ -3,6 +3,7 @@ import { Bell, CheckCheck, PackageOpen, XCircle, CreditCard, CheckCircle2, X, Tr
 import { AnimatePresence, motion } from 'framer-motion';
 import { notificationsApi } from '../api/notificationsApi';
 import type { AppNotification } from '../api/notificationsApi';
+import { useOrderSiren } from '../context/OrderSirenContext';
 
 const POLL_MS = 30_000;
 const SOUND_SRC = '/notification-sound.mp3';
@@ -34,6 +35,7 @@ export const NotificationBell: React.FC = () => {
   const [unread, setUnread] = useState(0);
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
+  const { lastEventAt } = useOrderSiren();
 
   // Sound cue for newly-arrived (polled) notifications ─────────────────────
   const [soundEnabled, setSoundEnabled] = useState<boolean>(() => {
@@ -90,6 +92,12 @@ export const NotificationBell: React.FC = () => {
     const id = setInterval(fetchNotifications, POLL_MS);
     return () => clearInterval(id);
   }, [fetchNotifications]);
+
+  // An order event / resync just happened — don't wait for the next poll.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncing with an external event
+    if (lastEventAt) fetchNotifications();
+  }, [lastEventAt, fetchNotifications]);
 
   // Close on outside click
   useEffect(() => {
