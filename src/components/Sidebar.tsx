@@ -1,6 +1,7 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useOrderSiren } from '../context/OrderSirenContext';
 import brandLogo from '../assets/laudry_brew_icon.png';
 import {
   LayoutDashboard,
@@ -28,6 +29,7 @@ interface SidebarProps {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
+  const { unreadOrderCount } = useOrderSiren();
   const navigate = useNavigate();
   const { logout, user } = useAuth();
 
@@ -131,7 +133,16 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
                         <item.icon size={18} className={isActive ? 'text-brand' : ''} />
                         <span className="text-sm">{item.label}</span>
                       </div>
-                      {isActive && <ChevronRight size={14} className="text-brand" />}
+                      {item.to === '/orders' && unreadOrderCount > 0 ? (
+                        <span
+                          aria-label={`${unreadOrderCount} unread orders`}
+                          className="ml-2 min-w-5 rounded-full bg-red-500 px-1.5 py-0.5 text-center text-[10px] font-bold leading-none text-white"
+                        >
+                          {unreadOrderCount > 99 ? '99+' : unreadOrderCount}
+                        </span>
+                      ) : (
+                        isActive && <ChevronRight size={14} className="text-brand" />
+                      )}
                     </>
                   )}
                 </NavLink>
